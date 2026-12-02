@@ -113,7 +113,53 @@ class dFFATests {
     // Test 8: Alle Disziplinen
     this.testAllDisciplines();
 
+    // Test 9: Darstellung
+    this.testRendering();
+
     return this.summary();
+  }
+
+  /**
+   * Test 9: Darstellung der Anforderungen
+   */
+  testRendering() {
+    console.log('\n--- Testing Rendering ---');
+
+    const ui = new dFFAUI(this.calculator);
+
+    this.test('Fehlende Stufe wird nie als "undefined" ausgegeben', () => {
+      const html = ui.renderRequirementsTable('35-39');
+      this.assertEqual(html.includes('undefined'), false, 'Halbmarathon/Marathon haben keine Bronze-Stufe');
+    });
+
+    this.test('Begrenzende Disziplin ist die mit der schwächsten Wertung', () => {
+      const limits = ui.limitingCategories({ ausdauer: 'gold', kraft: 'bronze', koordination: null });
+      this.assertEqual(limits.join(), 'koordination', 'Nicht bestanden begrenzt');
+    });
+
+    // Erwachsene bleiben in der Gruppe, wenn auf dJFFA gewechselt wird
+    const outside = { ...this.calculator.evaluatePerson({ birthYear: 2016, testYear: 2026, performances: {} }), id: 'x', name: 'Zu jung', birthYear: 2016 };
+
+    this.test('Gruppentabelle: Person außerhalb der Altersklassen', () => {
+      const html = ui.renderGroupTable([outside]);
+      this.assertEqual(html.includes(outside.error), true, 'Fehlertext statt Absturz');
+      this.assertEqual(html.includes('undefined'), false, 'Kein undefined');
+    });
+
+    this.test('CSV-Export: Person außerhalb der Altersklassen', () => {
+      this.assertEqual(this.calculator.exportToCSV([outside]).includes('Zu jung'), true, 'Export läuft durch');
+    });
+
+    this.test('Name aus CSV kann nicht aus dem value-Attribut ausbrechen', () => {
+      const html = ui.renderGroupPersonForm({ id: 'x', name: '"><img src=x onerror=alert(1)>', birthYear: 1990, performances: {} });
+      this.assertEqual(html.includes('<img'), false, 'Kein eingeschleustes Element');
+      this.assertEqual(html.includes('value="&quot;&gt;&lt;img'), true, 'Anführungszeichen maskiert');
+    });
+
+    this.test('Drei gleiche Wertungen: nichts begrenzt', () => {
+      const limits = ui.limitingCategories({ ausdauer: 'gold', kraft: 'gold', koordination: 'gold' });
+      this.assertEqual(limits.length, 0, 'Bei Gleichstand keine Markierung');
+    });
   }
 
   /**

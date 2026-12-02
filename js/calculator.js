@@ -333,9 +333,9 @@ class dFFACalculator {
     ];
 
     const rows = groupResults.map(person => {
-      const ausdauer = person.details.ausdauer || {};
-      const kraft = person.details.kraft || {};
-      const koordination = person.details.koordination || {};
+      const ausdauer = person.details?.ausdauer || {};
+      const kraft = person.details?.kraft || {};
+      const koordination = person.details?.koordination || {};
 
       return [
         person.name || '',

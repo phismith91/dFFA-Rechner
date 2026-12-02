@@ -1,11 +1,13 @@
 // When index.html's `css/styles.css?vN` query string is bumped, update the
-// entry below AND bump CACHE_NAME (e.g. 'dffa-cache-v2') in the same commit —
+// entry below AND bump CACHE_NAME (e.g. 'dffa-cache-v4') in the same commit —
 // otherwise this keeps serving a stale CSS file offline.
-const CACHE_NAME = 'dffa-cache-v1';
+const CACHE_NAME = 'dffa-cache-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/css/styles.css?v=6',
+  '/css/styles.css?v=9',
+  '/css/tokens.css',
+  '/css/base.css',
   '/js/calculator.js',
   '/js/state.js',
   '/js/ui.js',
