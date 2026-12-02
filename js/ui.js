@@ -17,13 +17,13 @@ class dFFAUI {
   renderVariantSelect(selectedVariant = 'dFFA', id = 'variantSelect') {
     return `
       <div class="form-group variant-selector">
-        <label for="${id}"><strong>System auswählen:</strong></label>
+        <label for="${id}">System auswählen</label>
         <select id="${id}" class="variant-select" onchange="handleVariantChange(this.value)">
           <option value="dFFA" ${selectedVariant === 'dFFA' ? 'selected' : ''}>
-            dFFA - Deutsches Feuerwehr-Fitnessabzeichen (ab 18 Jahre)
+            dFFA (Erwachsene, ab 18 Jahre)
           </option>
           <option value="dJFFA" ${selectedVariant === 'dJFFA' ? 'selected' : ''}>
-            dJFFA - Deutsches Jugendfeuerwehr-Fitnessabzeichen (10-17 Jahre)
+            dJFFA (Jugend, 10 bis 17 Jahre)
           </option>
         </select>
       </div>
@@ -43,9 +43,42 @@ class dFFAUI {
               data-modal-content="${this.escapeHtml(description)}"
               aria-label="Info zu ${this.escapeHtml(title)} anzeigen"
               onclick="showModal(this.dataset.modalTitle, this.dataset.modalContent)">
-        <span class="info-icon" aria-hidden="true">ℹ️</span>
+        ${this.icon('info')}
       </button>
     `;
+  }
+
+  /**
+   * Linien-Icon aus dem SVG-Sprite in index.html
+   * @param {string} name - Symbolname ohne "i-"
+   * @returns {string} SVG
+   */
+  icon(name) {
+    return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
+  /**
+   * Kategorien mit der schwächsten Wertung. Sie bestimmt das Gesamtabzeichen.
+   * @param {Object} badges - { ausdauer, kraft, koordination } mit 'gold' | 'silber' | 'bronze' | null
+   * @returns {string[]} Leer, wenn alle drei dieselbe Stufe erreicht haben
+   */
+  limitingCategories(badges) {
+    const rank = { bronze: 1, silber: 2, gold: 3 };
+    const entries = Object.entries(badges).map(([key, badge]) => [key, rank[badge] || 0]);
+    const min = Math.min(...entries.map(e => e[1]));
+    if (entries.every(e => e[1] === min)) return [];
+    return entries.filter(e => e[1] === min).map(e => e[0]);
+  }
+
+  /**
+   * Wertung als Text mit Metallmarke
+   * @param {string|null} badge - 'gold' | 'silber' | 'bronze' | null
+   * @returns {string} HTML
+   */
+  renderRating(badge) {
+    return badge
+      ? `<span class="rating" data-level="${badge}">${this.capitalizeFirst(badge)}</span>`
+      : '<span class="rating" data-level="none">Nicht bestanden</span>';
   }
 
   /**
@@ -60,15 +93,14 @@ class dFFAUI {
 
     modalTitle.textContent = title;
     modalContent.innerHTML = this.formatModalContent(content);
-    modal.classList.add('show');
+    modal.showModal();
   }
 
   /**
    * Schließt den Modal-Dialog
    */
   closeModal() {
-    const modal = document.getElementById('infoModal');
-    modal.classList.remove('show');
+    document.getElementById('infoModal').close();
   }
 
   /**
@@ -79,51 +111,43 @@ class dFFAUI {
    */
   renderRequirementsTable(ageGroup, selectedDisciplines = null) {
     const requirements = this.calculator.getAllRequirements(ageGroup, selectedDisciplines);
-    let html = '';
+    const levels = ['bronze', 'silber', 'gold'];
+    let html = `
+      <table class="wertung">
+        <thead>
+          <tr>
+            <th scope="col">Disziplin</th>
+            ${levels.map(l => `<th scope="col" class="num" data-level="${l}">${this.capitalizeFirst(l)}</th>`).join('')}
+          </tr>
+        </thead>
+    `;
 
     for (const [category, disciplines] of Object.entries(requirements)) {
-      const categoryInfo = this.calculator.getCategoryInfo(category);
-
       html += `
-        <div class="result-category-section">
-          <div class="result-category">
-            <span class="category-icon">${categoryInfo.icon}</span>
-            ${categoryInfo.name}
-          </div>
-          <div class="result-disciplines">
+        <tbody>
+          <tr class="wertung-group"><th scope="colgroup" colspan="4">${this.icon(category)}${this.calculator.getCategoryInfo(category).name}</th></tr>
       `;
 
-      for (const [disciplineKey, data] of Object.entries(disciplines)) {
+      for (const data of Object.values(disciplines)) {
+        const cells = levels.map(level => {
+          const value = data.anforderungen[level];
+          return value
+            ? `<td class="num"><span class="metal" data-level="${level}">${this.calculator.formatValue(value, data.einheit)}</span></td>`
+            : '<td class="num"><span class="metal empty">—</span></td>';
+        }).join('');
+
         html += `
-          <div class="result-discipline">
-            <div class="discipline-name-with-info">
-              <span class="discipline-name">${data.name}</span>
-              ${this.renderInfoButton(data.name, data.beschreibung)}
-            </div>
-            <span class="badge-value badge-bronze">
-              ${this.calculator.formatValue(data.anforderungen.bronze, data.einheit)}
-            </span>
-            ${data.anforderungen.silber ? `
-              <span class="badge-value badge-silver">
-                ${this.calculator.formatValue(data.anforderungen.silber, data.einheit)}
-              </span>
-            ` : '<span class="badge-value badge-empty">—</span>'}
-            ${data.anforderungen.gold ? `
-              <span class="badge-value badge-gold">
-                ${this.calculator.formatValue(data.anforderungen.gold, data.einheit)}
-              </span>
-            ` : '<span class="badge-value badge-empty">—</span>'}
-          </div>
+          <tr>
+            <th scope="row"><span class="discipline">${data.name}${this.renderInfoButton(data.name, data.beschreibung)}</span></th>
+            ${cells}
+          </tr>
         `;
       }
 
-      html += `
-          </div>
-        </div>
-      `;
+      html += '</tbody>';
     }
 
-    return html;
+    return html + '</table>';
   }
 
   /**
@@ -169,7 +193,7 @@ class dFFAUI {
     // Spezialbehandlung für Halbmarathon und Marathon (feste Distanzen)
     if (discipline === 'halbmarathon') {
       return `
-        <div class="form-group" style="margin-top: 1rem;">
+        <div class="form-group check">
           <label>
             <input type="checkbox" id="${idPrefix}Completed" checked onchange="document.getElementById('${idPrefix}Value').value = this.checked ? '21.1' : ''">
             Halbmarathon erfolgreich absolviert (21,1 km)
@@ -179,7 +203,7 @@ class dFFAUI {
       `;
     } else if (discipline === 'marathon') {
       return `
-        <div class="form-group" style="margin-top: 1rem;">
+        <div class="form-group check">
           <label>
             <input type="checkbox" id="${idPrefix}Completed" checked onchange="document.getElementById('${idPrefix}Value').value = this.checked ? '42.2' : ''">
             Marathon erfolgreich absolviert (42,2 km)
@@ -194,11 +218,11 @@ class dFFAUI {
         <div class="time-input-group">
           <div class="input-addon" data-unit="min">
             <input type="number" id="${idPrefix}Minutes" class="performance-input"
-                   min="0" placeholder="Minuten" />
+                   min="0" placeholder="0" aria-label="Minuten" />
           </div>
           <div class="input-addon" data-unit="sek">
             <input type="number" id="${idPrefix}Seconds" class="performance-input"
-                   min="0" max="59" placeholder="Sekunden" />
+                   min="0" max="59" placeholder="00" aria-label="Sekunden" />
           </div>
         </div>
       `;
@@ -245,66 +269,34 @@ class dFFAUI {
       return `<div class="error-message">${result.error}</div>`;
     }
 
-    let html = `
+    const categories = ['ausdauer', 'kraft', 'koordination'];
+    const badges = {};
+    categories.forEach(c => { badges[c] = result.details[c]?.badge || null; });
+    const limits = this.limitingCategories(badges);
+    const names = { bronze: 'Bronze', silber: 'Silber', gold: 'Gold' };
+
+    const segments = Object.entries(result.details).map(([category, detail]) => `
+      <li class="segment" data-level="${detail.badge || 'none'}">
+        <span class="segment-category">${this.icon(category)}${this.calculator.getCategoryInfo(category).name}</span>
+        <span class="segment-discipline">${detail.disciplineName}</span>
+        <span class="segment-value num">${this.calculator.formatValue(detail.value, detail.einheit)}</span>
+        ${this.renderRating(detail.badge)}
+        ${limits.includes(category) ? '<span class="segment-limit">Begrenzt das Abzeichen</span>' : ''}
+      </li>
+    `).join('');
+
+    return `
       <h3 class="result-header">
         Altersklasse: ${result.ageGroup} (${result.age} Jahre)
       </h3>
+      <div class="abzeichen" data-level="${result.finalBadge || 'none'}">
+        <div class="abzeichen-head">
+          <p class="abzeichen-title">${result.finalBadge ? `${names[result.finalBadge]}-Abzeichen` : 'Nicht bestanden'}</p>
+          <p class="abzeichen-sub">${result.finalBadge ? 'Deutsches Feuerwehr-Fitnessabzeichen' : 'Mindestens eine Disziplin wurde nicht erfolgreich absolviert'}</p>
+        </div>
+        <ul class="segments">${segments}</ul>
+      </div>
     `;
-
-    // Einzelergebnisse
-    for (const [category, detail] of Object.entries(result.details)) {
-      const categoryInfo = this.calculator.getCategoryInfo(category);
-
-      html += `
-        <div class="result-category-section">
-          <div class="result-category">
-            <span class="category-icon">${categoryInfo.icon}</span>
-            ${categoryInfo.name}
-          </div>
-          <div class="result-disciplines">
-            <div class="result-discipline">
-              <span class="discipline-name">${detail.disciplineName}</span>
-              <span class="performance-value">
-                ${this.calculator.formatValue(detail.value, detail.einheit)}
-              </span>
-              ${detail.badge ? `
-                <span class="badge-value badge-${detail.badge}">
-                  ${this.capitalizeFirst(detail.badge)}
-                </span>
-              ` : `
-                <span class="badge-value badge-failed">Nicht bestanden</span>
-              `}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // Gesamtabzeichen
-    if (result.finalBadge) {
-      const badgeEmojis = { bronze: '🥉', silver: '🥈', silber: '🥈', gold: '🥇' };
-      const badgeNames = { bronze: 'Bronze', silver: 'Silber', silber: 'Silber', gold: 'Gold' };
-      // Calculator gibt 'silber' zurück, CSS-Klasse heißt 'silver' – normalisieren
-      const badgeCssClass = result.finalBadge === 'silber' ? 'silver' : result.finalBadge;
-
-      html += `
-        <div class="final-badge ${badgeCssClass}">
-          <span class="final-badge-emoji">${badgeEmojis[result.finalBadge]}</span>
-          <div class="final-badge-title">${badgeNames[result.finalBadge]}-Abzeichen</div>
-          <p class="final-badge-subtitle">Deutsches Feuerwehr-Fitnessabzeichen</p>
-        </div>
-      `;
-    } else {
-      html += `
-        <div class="final-badge failed">
-          <span class="final-badge-emoji">❌</span>
-          <div class="final-badge-title">Nicht bestanden</div>
-          <p class="final-badge-subtitle">Mindestens eine Disziplin wurde nicht erfolgreich absolviert</p>
-        </div>
-      `;
-    }
-
-    return html;
   }
 
   /**
@@ -317,92 +309,51 @@ class dFFAUI {
       return '<p class="empty-message">Noch keine Personen in der Gruppe</p>';
     }
 
-    let html = `
-      <div class="group-table-container">
-        <table class="group-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Alter</th>
-              <th>AK</th>
-              <th>Ausdauer</th>
-              <th>Leistung</th>
-              <th>Wertung</th>
-              <th>Kraft</th>
-              <th>Leistung</th>
-              <th>Wertung</th>
-              <th>Koordination</th>
-              <th>Leistung</th>
-              <th>Wertung</th>
-              <th>Abzeichen</th>
-              <th>Aktionen</th>
-            </tr>
-          </thead>
-          <tbody>
-    `;
+    const categories = ['ausdauer', 'kraft', 'koordination'];
+    const rows = groupResults.map(person => {
+      const cells = categories.map(category => {
+        const d = person.details?.[category] || {};
+        const label = this.calculator.getCategoryInfo(category).name;
+        if (!d.disciplineName) return `<td data-label="${label}" class="empty">—</td>`;
+        return `
+          <td data-label="${label}">
+            <span class="cell-meta">${d.disciplineName}</span>
+            <span class="cell-value num">${d.value ? this.calculator.formatValue(d.value, d.einheit) : '—'}</span>
+            ${this.renderRating(d.badge)}
+          </td>`;
+      }).join('');
 
-    groupResults.forEach(person => {
-      const ausdauer = person.details.ausdauer || {};
-      const kraft = person.details.kraft || {};
-      const koordination = person.details.koordination || {};
-
-      html += `
+      return `
         <tr data-person-id="${person.id}">
-          <td class="name-cell">${this.escapeHtml(person.name)}</td>
-          <td>${person.age}</td>
-          <td>${person.ageGroup}</td>
-
-          <td class="discipline-cell">${ausdauer.disciplineName || '—'}</td>
-          <td class="value-cell">
-            ${ausdauer.value ? this.calculator.formatValue(ausdauer.value, ausdauer.einheit) : '—'}
-          </td>
-          <td class="badge-cell">
-            ${ausdauer.badge ? `<span class="badge-mini badge-${ausdauer.badge}">${this.capitalizeFirst(ausdauer.badge)}</span>` : '—'}
-          </td>
-
-          <td class="discipline-cell">${kraft.disciplineName || '—'}</td>
-          <td class="value-cell">
-            ${kraft.value ? this.calculator.formatValue(kraft.value, kraft.einheit) : '—'}
-          </td>
-          <td class="badge-cell">
-            ${kraft.badge ? `<span class="badge-mini badge-${kraft.badge}">${this.capitalizeFirst(kraft.badge)}</span>` : '—'}
-          </td>
-
-          <td class="discipline-cell">${koordination.disciplineName || '—'}</td>
-          <td class="value-cell">
-            ${koordination.value ? this.calculator.formatValue(koordination.value, koordination.einheit) : '—'}
-          </td>
-          <td class="badge-cell">
-            ${koordination.badge ? `<span class="badge-mini badge-${koordination.badge}">${this.capitalizeFirst(koordination.badge)}</span>` : '—'}
-          </td>
-
-          <td class="final-badge-cell">
-            ${person.finalBadge ? `
-              <span class="badge-final badge-${person.finalBadge}">
-                ${this.capitalizeFirst(person.finalBadge)}
-              </span>
-            ` : '<span class="badge-failed-mini">❌</span>'}
-          </td>
-
+          <th scope="row" class="name-cell">
+            ${this.escapeHtml(person.name)}
+            <span class="cell-meta num">${person.error || `${person.age} Jahre, AK ${person.ageGroup}`}</span>
+          </th>
+          ${cells}
+          <td data-label="Abzeichen" class="final-cell">${this.renderRating(person.finalBadge)}</td>
           <td class="actions-cell">
-            <button class="action-btn edit-btn" onclick="editGroupPerson('${person.id}')" title="Bearbeiten">
-              ✏️
-            </button>
-            <button class="action-btn delete-btn" onclick="deleteGroupPerson('${person.id}')" title="Löschen">
-              🗑️
-            </button>
+            <button type="button" class="action-btn edit-btn" onclick="editGroupPerson('${person.id}')" title="Bearbeiten" aria-label="Bearbeiten">${this.icon('edit')}</button>
+            <button type="button" class="action-btn delete-btn" onclick="deleteGroupPerson('${person.id}')" title="Löschen" aria-label="Löschen">${this.icon('trash')}</button>
           </td>
         </tr>
       `;
-    });
+    }).join('');
 
-    html += `
-          </tbody>
-        </table>
-      </div>
+    return `
+      <table class="group-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Ausdauer</th>
+            <th scope="col">Kraft</th>
+            <th scope="col">Koordination</th>
+            <th scope="col">Abzeichen</th>
+            <th scope="col"><span class="visually-hidden">Aktionen</span></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
     `;
-
-    return html;
   }
 
   /**
@@ -422,7 +373,7 @@ class dFFAUI {
         <div class="form-row">
           <div class="form-group">
             <label for="groupPersonName">Name</label>
-            <input type="text" id="groupPersonName" value="${person?.name || ''}"
+            <input type="text" id="groupPersonName" value="${this.escapeHtml(person?.name || '')}"
                    placeholder="Max Mustermann" />
           </div>
           <div class="form-group">
@@ -432,23 +383,29 @@ class dFFAUI {
           </div>
         </div>
 
+        <div class="disc-row">
         <div class="form-group">
-          <label>Ausdauer-Disziplin</label>
+          <label for="groupAusdauer">Ausdauer-Disziplin</label>
           ${this.renderDisciplineSelect('ausdauer', person?.performances?.ausdauer?.discipline || '', 'groupAusdauer')}
         </div>
         <div id="groupAusdauerInput" class="performance-input-container"></div>
+        </div>
 
+        <div class="disc-row">
         <div class="form-group">
-          <label>Kraft-Disziplin</label>
+          <label for="groupKraft">Kraft-Disziplin</label>
           ${this.renderDisciplineSelect('kraft', person?.performances?.kraft?.discipline || '', 'groupKraft')}
         </div>
         <div id="groupKraftInput" class="performance-input-container"></div>
+        </div>
 
+        <div class="disc-row">
         <div class="form-group">
-          <label>Koordinations-Disziplin</label>
+          <label for="groupKoordination">Koordinations-Disziplin</label>
           ${this.renderDisciplineSelect('koordination', person?.performances?.koordination?.discipline || '', 'groupKoordination')}
         </div>
         <div id="groupKoordinationInput" class="performance-input-container"></div>
+        </div>
 
         <div class="form-actions">
           <button class="btn btn-primary" onclick="saveGroupPerson('${person?.id || ''}')">${buttonText}</button>
@@ -464,9 +421,8 @@ class dFFAUI {
    * @returns {string} Escaped text
    */
   escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(text).replace(/[&<>"']/g, c => entities[c]);
   }
 
   /**

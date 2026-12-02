@@ -29,11 +29,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@300;400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600&display=swap"
         rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=6">
+    <link rel="stylesheet" href="css/styles.css?v=9">
 
     <!-- Analytics: injected dynamically via JS instead of a static <script> tag.
          A static tag (even with async) still counts toward the browser's
@@ -80,24 +80,51 @@
     <!-- Skip-Link für Tastatur-Navigation (WCAG 2.4.1) -->
     <a href="#main-content" class="skip-link">Zum Inhalt springen</a>
 
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <h1>dFFA Rechner</h1>
-            <p class="subtitle">Deutsches Feuerwehr-Fitnessabzeichen</p>
-        </header>
+    <svg class="sprite" aria-hidden="true">
+        <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 11h8M8 16h8"/></symbol>
+        <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8.5 10 4 2h5l3 6 3-6h5l-4.5 8"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></symbol>
+        <symbol id="i-ausdauer" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+        <symbol id="i-kraft" viewBox="0 0 24 24"><path d="M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12"/></symbol>
+        <symbol id="i-koordination" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    </svg>
 
+    <header class="site-nav">
+        <div class="container">
+            <a class="brand" href="index.html" aria-label="dFFA Rechner, Startseite">dFFA Rechner</a>
+            <nav aria-label="Seite">
+                <a href="#rechner">Rechner</a>
+                <a href="#ueber">Über das dFFA</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Feuerwehr-Fitnessabzeichen</h1>
+            <p class="lead">Dein Stand beim dFFA in Bronze, Silber oder Gold.</p>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-invert" onclick="openView('individual')"><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg>Abzeichen berechnen</button>
+                <button type="button" class="btn btn-outline" onclick="openView('requirements')"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Anforderungen ansehen</button>
+            </div>
+        </div>
+        <div class="hero-levels" aria-hidden="true"><span data-level="bronze"></span><span data-level="silber"></span><span data-level="gold"></span></div>
+    </section>
+
+    <div class="container" id="rechner">
         <!-- Navigation -->
         <nav class="nav-tabs" role="tablist">
-            <button class="nav-tab active" role="tab" aria-selected="true" onclick="switchView('requirements', this)">
-                📋 Anforderungen
-            </button>
-            <button class="nav-tab" role="tab" aria-selected="false" onclick="switchView('individual', this)">
-                🏅 Einzelrechner
-            </button>
-            <button class="nav-tab" role="tab" aria-selected="false" onclick="switchView('group', this)">
-                👥 Gruppenabnahme
-            </button>
+            <button type="button" class="nav-tab active" role="tab" aria-selected="true" onclick="switchView('requirements', this)"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Anforderungen</button>
+            <button type="button" class="nav-tab" role="tab" aria-selected="false" onclick="switchView('individual', this)"><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg>Einzelrechner</button>
+            <button type="button" class="nav-tab" role="tab" aria-selected="false" onclick="switchView('group', this)"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Gruppenabnahme</button>
         </nav>
 
         <main id="main-content">
@@ -108,10 +135,7 @@
             <!-- View 1: Anforderungen -->
             <div id="requirementsView" class="view active">
                 <div class="card">
-                    <div class="card-header">
-                        <span class="card-icon">📋</span>
-                        <h2 class="card-title">Leistungsanforderungen</h2>
-                    </div>
+                    <h2 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Leistungsanforderungen</h2>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -147,7 +171,7 @@
                         </div>
                     </div>
 
-                    <button class="calculate-btn" onclick="calculateRequirements()">
+                    <button type="button" class="calculate-btn" onclick="calculateRequirements()">
                         Anforderungen anzeigen
                     </button>
 
@@ -158,10 +182,7 @@
             <!-- View 2: Einzelrechner -->
             <div id="individualView" class="view">
                 <div class="card">
-                    <div class="card-header">
-                        <span class="card-icon">🏅</span>
-                        <h2 class="card-title">Einzelabnahme</h2>
-                    </div>
+                    <h2 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg>Einzelabnahme</h2>
 
                     <div class="form-row">
                         <div class="form-group">
@@ -174,25 +195,31 @@
                         </div>
                     </div>
 
+                    <div class="disc-row">
                     <div class="form-group">
                         <label for="indivAusdauer">Ausdauer-Disziplin</label>
                         <div id="indivAusdauerSelect"></div>
                     </div>
                     <div id="indivAusdauerInput" class="performance-input-container"></div>
+                    </div>
 
+                    <div class="disc-row">
                     <div class="form-group">
                         <label for="indivKraft">Kraft-Disziplin</label>
                         <div id="indivKraftSelect"></div>
                     </div>
                     <div id="indivKraftInput" class="performance-input-container"></div>
+                    </div>
 
+                    <div class="disc-row">
                     <div class="form-group">
                         <label for="indivKoordination">Koordinations-Disziplin</label>
                         <div id="indivKoordinationSelect"></div>
                     </div>
                     <div id="indivKoordinationInput" class="performance-input-container"></div>
+                    </div>
 
-                    <button class="calculate-btn" onclick="calculateIndividual()">
+                    <button type="button" class="calculate-btn" onclick="calculateIndividual()">
                         Abzeichen berechnen
                     </button>
 
@@ -203,10 +230,7 @@
             <!-- View 3: Gruppenabnahme -->
             <div id="groupView" class="view">
                 <div class="card">
-                    <div class="card-header">
-                        <span class="card-icon">👥</span>
-                        <h2 class="card-title">Gruppenabnahme</h2>
-                    </div>
+                    <h2 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Gruppenabnahme</h2>
 
                     <div class="form-group">
                         <label for="groupTestYear">Jahr der Abnahme</label>
@@ -215,25 +239,25 @@
 
                     <div id="groupPersonFormContainer"></div>
 
-                    <div style="margin: 2rem 0; text-align: center;">
-                        <button class="btn btn-primary" onclick="showAddPersonForm()">
-                            ➕ Person hinzufügen
+                    <div class="toolbar">
+                        <button type="button" class="btn btn-primary" onclick="showAddPersonForm()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Person hinzufügen
                         </button>
-                        <button class="btn btn-secondary" onclick="document.getElementById('csvFileInput').click()">
-                            📤 CSV importieren
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('csvFileInput').click()">
+                            <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>CSV importieren
                         </button>
                         <input type="file" id="csvFileInput" accept=".csv" style="display: none;"
                             onchange="importGroupFromCSV(event)">
-                        <button class="btn btn-secondary" onclick="exportGroupResults()" id="exportBtn"
+                        <button type="button" class="btn btn-secondary" onclick="exportGroupResults()" id="exportBtn"
                             style="display: none;">
-                            📥 Als CSV exportieren
+                            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Als CSV exportieren
                         </button>
-                        <button class="btn btn-secondary" onclick="emailGroupResults()" id="emailBtn"
+                        <button type="button" class="btn btn-secondary" onclick="emailGroupResults()" id="emailBtn"
                             style="display: none;">
-                            ✉️ Per E-Mail versenden
+                            <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Per E-Mail versenden
                         </button>
-                        <button class="btn btn-danger" onclick="clearGroup()" id="clearBtn" style="display: none;">
-                            🗑️ Alle löschen
+                        <button type="button" class="btn btn-danger" onclick="clearGroup()" id="clearBtn" style="display: none;">
+                            <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Alle löschen
                         </button>
                     </div>
 
@@ -242,93 +266,77 @@
                 </div>
             </div>
 
-            <!-- Info Section -->
-            <div class="card">
-                <h3 class="card-title">Über das dFFA</h3>
-                <div class="modal-body">
-                    <p>Das Deutsche Feuerwehr-Fitnessabzeichen (dFFA) ist das sportliche Ehrenzeichen der Feuerwehr als
-                        Auszeichnung für gute und vielseitige körperliche Leistungsfähigkeit.</p>
-                    <br>
-                    <strong>Wichtige Regelungen:</strong><br>
-                    • Aus jeder der drei Disziplingruppen (Ausdauer, Kraft, Koordination) muss eine Übung erfüllt
-                    werden<br>
-                    • Das Abzeichen wird in den Stufen Bronze, Silber und Gold verliehen<br>
-                    • Für Silber und Gold müssen alle drei Disziplinen mindestens in der jeweiligen Stufe erreicht
-                    werden<br>
-                    • Für die Altersklasse ist das Geburtsjahr im Jahr der Abnahme entscheidend<br>
-                    • Die Prüfung muss innerhalb eines Kalenderjahres (1.1. bis 31.12.) abgelegt werden<br>
-                    <br>
-                    <strong>Weitere Informationen:</strong><br>
-                    • <a href="https://dfs-ev.de/wp-content/uploads/2024/05/BROSCHRE2019_AK_1.pdf" target="_blank"
-                        rel="noopener">Offizielle Broschüre zum dFFA</a><br>
-                    • <a href="https://dfs-ev.de/wp-content/uploads/2024/05/Leistungstabellen_dFFA.pdf" target="_blank"
-                        rel="noopener">Leistungstabellen und Anforderungen</a><br>
-                    • <a href="https://dfs-ev.de/test/" target="_blank" rel="noopener">Testseite der DFS</a><br>
-                </div>
-            </div>
+            <div class="info-grid">
+            <section class="about" id="ueber">
+                <h2>Über das dFFA</h2>
+                <p>Das Deutsche Feuerwehr-Fitnessabzeichen (dFFA) ist das sportliche Ehrenzeichen der Feuerwehr als Auszeichnung für gute und vielseitige körperliche Leistungsfähigkeit.</p>
+                <h3>Wichtige Regelungen</h3>
+                <ul>
+                    <li>Aus jeder der drei Disziplingruppen (Ausdauer, Kraft, Koordination) muss eine Übung erfüllt werden</li>
+                    <li>Das Abzeichen wird in den Stufen Bronze, Silber und Gold verliehen</li>
+                    <li>Für Silber und Gold müssen alle drei Disziplinen mindestens in der jeweiligen Stufe erreicht werden</li>
+                    <li>Für die Altersklasse ist das Geburtsjahr im Jahr der Abnahme entscheidend</li>
+                    <li>Die Prüfung muss innerhalb eines Kalenderjahres (1.1. bis 31.12.) abgelegt werden</li>
+                </ul>
+                <h3>Weitere Informationen</h3>
+                <ul>
+                    <li><a href="https://dfs-ev.de/wp-content/uploads/2024/05/BROSCHRE2019_AK_1.pdf" target="_blank" rel="noopener">Offizielle Broschüre zum dFFA</a></li>
+                    <li><a href="https://dfs-ev.de/wp-content/uploads/2024/05/Leistungstabellen_dFFA.pdf" target="_blank" rel="noopener">Leistungstabellen und Anforderungen</a></li>
+                    <li><a href="https://dfs-ev.de/test/" target="_blank" rel="noopener">Testseite der DFS</a></li>
+                </ul>
+            </section>
 
-            <!-- FAQ Section -->
-            <div class="card">
-                <h3 class="card-title">Häufig gestellte Fragen zum dFFA</h3>
-                <div class="modal-body">
-                    <h4>Ab welchem Alter kann man das dFFA ablegen?</h4>
-                    <p>Das dFFA (Erwachsenenabzeichen) kann ab 18 Jahren abgelegt werden, eine Obergrenze gibt es
-                        nicht – die höchste Altersklasse ist 60+. Für Jugendliche zwischen 10 und 17 Jahren gibt es
-                        das dJFFA (Deutsches Jugendfeuerwehr-Fitnessabzeichen) mit eigenen Altersklassen und
-                        Anforderungen, das dieser Rechner ebenfalls unterstützt.</p>
+            <section class="faq" id="faq">
+                <h2>Häufig gestellte Fragen zum dFFA</h2>
+                <details>
+                    <summary>Ab welchem Alter kann man das dFFA ablegen?</summary>
+                    <p>Das dFFA (Erwachsenenabzeichen) kann ab 18 Jahren abgelegt werden, eine Obergrenze gibt es nicht, die höchste Altersklasse ist 60+. Für Jugendliche zwischen 10 und 17 Jahren gibt es das dJFFA (Deutsches Jugendfeuerwehr-Fitnessabzeichen) mit eigenen Altersklassen und Anforderungen, das dieser Rechner ebenfalls unterstützt.</p>
+                </details>
+                <details>
+                    <summary>Welche Altersklassen gibt es beim dFFA?</summary>
+                    <p>Die Anforderungen sind in acht Altersklassen gestaffelt: 18 bis 29, 30 bis 34, 35 bis 39, 40 bis 44, 45 bis 49, 50 bis 54, 55 bis 59 und 60+. Maßgeblich ist das Geburtsjahr im Jahr der Abnahme, nicht das genaue Alter am Prüfungstag.</p>
+                </details>
+                <details>
+                    <summary>Welche Disziplinen gibt es in Ausdauer, Kraft und Koordination?</summary>
+                    <p>Für die Ausdauer stehen unter anderem 5000m-Lauf und 200m-Kombi-Schwimmen zur Auswahl, für die Kraft z. B. Klimmziehen, Bankdrücken oder Dummyziehen, und für die Koordination Disziplinen wie der Parcours oder der Kasten-Bumerang-Test. Aus jeder der drei Disziplingruppen muss genau eine Übung erfüllt werden.</p>
+                </details>
+                <details>
+                    <summary>Wie wird das Gesamtabzeichen berechnet?</summary>
+                    <p>Es zählt die schwächste der drei Einzelleistungen: Für Gold müssen alle drei Disziplinen Gold-Niveau erreichen, für Silber müssen alle drei mindestens Silber schaffen, für Bronze entsprechend mindestens Bronze. Fehlt eine Disziplin oder wird sie nicht bestanden, gibt es kein Abzeichen, unabhängig davon, wie gut die anderen beiden Leistungen waren.</p>
+                </details>
+                <details>
+                    <summary>Kann ich das dFFA online berechnen?</summary>
+                    <p>Ja, mit diesem kostenlosen dFFA-Rechner lassen sich die Anforderungen für die eigene Altersklasse nachschlagen, eine Einzelabnahme direkt auswerten und Gruppenabnahmen für mehrere Personen inklusive CSV-Export verwalten.</p>
+                </details>
+            </section>
 
-                    <h4>Welche Altersklassen gibt es beim dFFA?</h4>
-                    <p>Die Anforderungen sind in acht Altersklassen gestaffelt: 18–29, 30–34, 35–39, 40–44, 45–49,
-                        50–54, 55–59 und 60+. Maßgeblich ist das Geburtsjahr im Jahr der Abnahme, nicht das genaue
-                        Alter am Prüfungstag.</p>
-
-                    <h4>Welche Disziplinen gibt es in Ausdauer, Kraft und Koordination?</h4>
-                    <p>Für die Ausdauer stehen unter anderem 5000m-Lauf und 200m-Kombi-Schwimmen zur Auswahl, für
-                        die Kraft z. B. Klimmziehen, Bankdrücken oder Dummyziehen, und für die Koordination
-                        Disziplinen wie der Parcours oder der Kasten-Bumerang-Test. Aus jeder der drei
-                        Disziplingruppen muss genau eine Übung erfüllt werden.</p>
-
-                    <h4>Wie wird das Gesamtabzeichen berechnet?</h4>
-                    <p>Es zählt die schwächste der drei Einzelleistungen: Für Gold müssen alle drei Disziplinen
-                        Gold-Niveau erreichen, für Silber müssen alle drei mindestens Silber schaffen, für Bronze
-                        entsprechend mindestens Bronze. Fehlt eine Disziplin oder wird sie nicht bestanden, gibt es
-                        kein Abzeichen – unabhängig davon, wie gut die anderen beiden Leistungen waren.</p>
-
-                    <h4>Kann ich das dFFA online berechnen?</h4>
-                    <p>Ja – mit diesem kostenlosen dFFA-Rechner lassen sich die Anforderungen für die eigene
-                        Altersklasse nachschlagen, eine Einzelabnahme direkt auswerten und Gruppenabnahmen für
-                        mehrere Personen inklusive CSV-Export verwalten.</p>
-                </div>
             </div>
 
         </main><!-- /#main-content -->
 
         <!-- Footer -->
         <footer>
-            <p>Datengrundlage: <a href="https://dfs-ev.de" target="_blank" rel="noopener">Deutsche
-                    Feuerwehr-Sportföderation e.V.</a></p>
-            <p style="margin-top: 0.5rem;">Diese Website ist ein inoffizielles Hilfsmittel zur Berechnung der
-                dFFA-Leistungen</p>
-            <p style="margin-top: 1rem;">
-                <a href="impressum.html">Impressum</a> |
-                <a href="datenschutz.html">Datenschutz</a> |
-                <a href="https://github.com/phismith91/dFFA-Rechner" target="_blank" rel="noopener">GitHub
-                    Repository</a>
+            <p>Datengrundlage: <a href="https://dfs-ev.de" target="_blank" rel="noopener">Deutsche Feuerwehr-Sportföderation e.V.</a></p>
+            <p>Diese Website ist ein inoffizielles Hilfsmittel zur Berechnung der dFFA-Leistungen</p>
+            <p class="footer-links">
+                <a href="impressum.html">Impressum</a>
+                <a href="datenschutz.html">Datenschutz</a>
+                <a href="https://github.com/phismith91/dFFA-Rechner" target="_blank" rel="noopener">GitHub Repository</a>
             </p>
-            <p style="margin-top: 0.5rem; font-size: 0.85rem;">Version 1.2 | Stand: Juli 2026</p>
+            <p>Version 1.4, Stand: Dezember 2026</p>
         </footer>
     </div>
 
     <!-- Info Modal -->
-    <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <dialog id="infoModal" class="modal" aria-labelledby="modalTitle">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modalTitle" class="modal-title"></h3>
-                <button class="modal-close" onclick="closeModal()" aria-label="Dialog schließen">&times;</button>
+                <button type="button" class="modal-close" onclick="closeModal()" aria-label="Dialog schließen">&times;</button>
             </div>
             <div id="modalContent" class="modal-body"></div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Scripts -->
     <script src="data/dffa-data.js"></script>
@@ -364,6 +372,13 @@
             initializeGroupView();
         });
 
+        // Hero-Aktionen: Ansicht wählen und zum Rechner springen
+        function openView(viewName) {
+            const index = ['requirements', 'individual', 'group'].indexOf(viewName);
+            switchView(viewName, document.querySelectorAll('.nav-tab')[index]);
+            document.getElementById('rechner').scrollIntoView();
+        }
+
         // View Switching
         function switchView(viewName, tabEl) {
             const views = document.querySelectorAll('.view');
@@ -385,15 +400,31 @@
         // Modal Functions
         function showModal(title, content) {
             ui.showModal(title, content);
-            // Focus-Trap: Hauptinhalt deaktivieren (WCAG 2.1.2)
-            document.getElementById('main-content').setAttribute('inert', '');
         }
 
         function closeModal() {
             ui.closeModal();
-            // Focus-Trap aufheben
-            document.getElementById('main-content').removeAttribute('inert');
         }
+
+        // Meldungen direkt an der betroffenen Stelle
+        function clearNotice() {
+            document.querySelectorAll('.notice').forEach(el => el.remove());
+            document.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+        }
+
+        function notify(anchorSelector, message, fieldIds = [], type = 'error') {
+            clearNotice();
+            const note = document.createElement('p');
+            note.className = `notice notice-${type}`;
+            note.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            note.textContent = message;
+            document.querySelector(anchorSelector).after(note);
+            const fields = fieldIds.map(id => document.getElementById(id)).filter(Boolean);
+            fields.forEach(el => el.setAttribute('aria-invalid', 'true'));
+            if (fields[0]) fields[0].focus();
+        }
+
+        const emptyFields = ids => ids.filter(id => { const el = document.getElementById(id); return el && !el.value.trim(); });
 
         // Click outside modal to close
         document.getElementById('infoModal').addEventListener('click', (e) => {
@@ -473,17 +504,19 @@
         }
 
         function calculateRequirements() {
+            clearNotice();
             const birthYear = parseInt(document.getElementById('reqBirthYear').value);
             const testYear = parseInt(document.getElementById('reqTestYear').value);
 
             if (!birthYear || !testYear) {
-                alert('Bitte Geburtsjahr und Jahr der Abnahme eingeben');
+                notify('#requirementsView .calculate-btn', 'Bitte Geburtsjahr und Jahr der Abnahme eingeben', emptyFields(['reqBirthYear', 'reqTestYear']));
                 return;
             }
 
             const ageGroup = calculator.getAgeGroup(birthYear, testYear);
             if (!ageGroup) {
-                alert('Ungültiges Alter. Das dFFA kann ab 18 Jahren abgelegt werden.');
+                const range = currentData.maxAge ? `von ${currentData.minAge} bis ${currentData.maxAge} Jahren` : `ab ${currentData.minAge} Jahren`;
+                notify('#requirementsView .calculate-btn', `Ungültiges Alter. Das ${currentData.name} kann ${range} abgelegt werden.`, ['reqBirthYear']);
                 return;
             }
 
@@ -498,7 +531,7 @@
                 });
 
                 if (selectedDisciplines.length === 0) {
-                    alert('Bitte mindestens eine Disziplin auswählen');
+                    notify('#requirementsView .calculate-btn', 'Bitte mindestens eine Disziplin auswählen', ['filterDisciplines']);
                     return;
                 }
             }
@@ -539,11 +572,12 @@
         }
 
         function calculateIndividual() {
+            clearNotice();
             const birthYear = parseInt(document.getElementById('indivBirthYear').value);
             const testYear = parseInt(document.getElementById('indivTestYear').value);
 
             if (!birthYear || !testYear) {
-                alert('Bitte Geburtsjahr und Jahr der Abnahme eingeben');
+                notify('#individualView .calculate-btn', 'Bitte Geburtsjahr und Jahr der Abnahme eingeben', emptyFields(['indivBirthYear', 'indivTestYear']));
                 return;
             }
 
@@ -556,13 +590,13 @@
             // Validierung
             if (!performances.ausdauer.discipline || !performances.kraft.discipline ||
                 !performances.koordination.discipline) {
-                alert('Bitte alle drei Disziplinen auswählen');
+                notify('#individualView .calculate-btn', 'Bitte alle drei Disziplinen auswählen', emptyFields(['indivAusdauer', 'indivKraft', 'indivKoordination']));
                 return;
             }
 
             if (performances.ausdauer.value === null || performances.kraft.value === null ||
                 performances.koordination.value === null) {
-                alert('Bitte alle Leistungen eingeben');
+                notify('#individualView .calculate-btn', 'Bitte alle Leistungen eingeben', emptyFields(['Ausdauer', 'Kraft', 'Koordination'].flatMap(c => [`indiv${c}Value`, `indiv${c}Minutes`])));
                 return;
             }
 
@@ -648,12 +682,13 @@
         }
 
         function saveGroupPerson(personId) {
+            clearNotice();
             const name = document.getElementById('groupPersonName').value.trim();
             const birthYear = parseInt(document.getElementById('groupPersonBirthYear').value);
             const testYear = parseInt(document.getElementById('groupTestYear').value);
 
             if (!name || !birthYear) {
-                alert('Bitte Name und Geburtsjahr eingeben');
+                notify('.group-person-form .form-actions', 'Bitte Name und Geburtsjahr eingeben', emptyFields(['groupPersonName', 'groupPersonBirthYear']));
                 return;
             }
 
@@ -751,50 +786,24 @@
             const passed = badges.gold + badges.silver + badges.bronze;
             const successRate = ((passed / total) * 100).toFixed(1);
 
-            const ages = groupResults.map(p => p.age);
-            const avgAge = (ages.reduce((sum, age) => sum + age, 0) / total).toFixed(1);
+            const ages = groupResults.map(p => p.age).filter(Boolean);
+            const avgAge = ages.length ? (ages.reduce((sum, age) => sum + age, 0) / ages.length).toFixed(1) : '—';
 
             return `
-                <div class="group-stats">
-                    <div class="stat-card">
-                        <span class="stat-value">${total}</span>
-                        <span class="stat-label">Teilnehmer</span>
+                <dl class="group-stats">
+                    <div><dt>Teilnehmer</dt><dd class="num">${total}</dd></div>
+                    <div><dt>Erfolgsquote</dt><dd class="num">${successRate.replace('.', ',')} %</dd></div>
+                    <div><dt>⌀ Alter</dt><dd class="num">${avgAge.replace('.', ',')}</dd></div>
+                    <div class="distribution">
+                        <dt>Abzeichen-Verteilung</dt>
+                        <dd>
+                            <span class="rating num" data-level="gold">${badges.gold} Gold</span>
+                            <span class="rating num" data-level="silber">${badges.silver} Silber</span>
+                            <span class="rating num" data-level="bronze">${badges.bronze} Bronze</span>
+                            ${badges.failed > 0 ? `<span class="rating num" data-level="none">${badges.failed} Keine</span>` : ''}
+                        </dd>
                     </div>
-
-                    <div class="stat-card">
-                        <span class="stat-value">${successRate}%</span>
-                        <span class="stat-label">Erfolgsquote</span>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-value">${avgAge}</span>
-                        <span class="stat-label">⌀ Alter</span>
-                    </div>
-
-                    <div class="stat-card">
-                        <span class="stat-label">Abzeichen-Verteilung</span>
-                        <div class="badge-distribution">
-                            <div class="badge-stat">
-                                <span class="badge-stat-value" style="color: var(--gold);">🥇 ${badges.gold}</span>
-                                <span class="badge-stat-label">Gold</span>
-                            </div>
-                            <div class="badge-stat">
-                                <span class="badge-stat-value" style="color: var(--silver);">🥈 ${badges.silver}</span>
-                                <span class="badge-stat-label">Silber</span>
-                            </div>
-                            <div class="badge-stat">
-                                <span class="badge-stat-value" style="color: var(--bronze);">🥉 ${badges.bronze}</span>
-                                <span class="badge-stat-label">Bronze</span>
-                            </div>
-                            ${badges.failed > 0 ? `
-                            <div class="badge-stat">
-                                <span class="badge-stat-value" style="color: var(--error);">❌ ${badges.failed}</span>
-                                <span class="badge-stat-label">Keine</span>
-                            </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                </div>
+                </dl>
             `;
         }
 
@@ -898,6 +907,7 @@
         }
 
         function importGroupFromCSV(event) {
+            clearNotice();
             const file = event.target.files[0];
             if (!file) return;
 
@@ -908,7 +918,7 @@
                     const lines = csv.split('\n').filter(line => line.trim());
 
                     if (lines.length < 2) {
-                        alert('CSV-Datei ist leer oder ungültig');
+                        notify('#groupView .toolbar', 'CSV-Datei ist leer oder ungültig');
                         return;
                     }
 
@@ -1006,18 +1016,18 @@
 
                     // Erfolgsmeldung
                     if (importCount > 0) {
-                        alert(`✓ ${importCount} Person(en) erfolgreich importiert${errorCount > 0 ? `\n⚠ ${errorCount} Zeile(n) konnten nicht importiert werden` : ''}`);
+                        notify('#groupView .toolbar', `${importCount} Person(en) erfolgreich importiert${errorCount > 0 ? `, ${errorCount} Zeile(n) konnten nicht importiert werden` : ''}`, [], 'status');
                         updateGroupView();
                         state.saveToLocalStorage();
                     } else {
-                        alert('Keine Daten konnten importiert werden. Bitte überprüfe das CSV-Format.');
+                        notify('#groupView .toolbar', 'Keine Daten konnten importiert werden. Bitte überprüfe das CSV-Format.');
                     }
 
                     // Reset file input
                     event.target.value = '';
                 } catch (error) {
                     console.error('Fehler beim CSV-Import:', error);
-                    alert('Fehler beim Importieren der CSV-Datei: ' + error.message);
+                    notify('#groupView .toolbar', 'Fehler beim Importieren der CSV-Datei: ' + error.message);
                 }
             };
 

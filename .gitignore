@@ -15,3 +15,6 @@ coverage/
 # Editor
 .vscode/
 .worktrees/
+
+# Hallmark
+.hallmark/
