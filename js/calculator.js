@@ -3,6 +3,8 @@
  * Alle Geschäftslogik unabhängig von der UI
  */
 
+const TRIATHLON_KLASSEN = ['Kurzdistanz', 'Mitteldistanz', 'Langdistanz'];
+
 class dFFACalculator {
   constructor(data) {
     this.data = data;
@@ -184,6 +186,8 @@ class dFFACalculator {
 
       const disciplineData = this.data.leistungstabellen[category][performance.discipline];
       if (!disciplineData) continue;
+      // Früher als Kilometer gespeicherte Triathlon-Werte sind keine Distanzklasse
+      if (disciplineData.einheit === 'klasse' && ![1, 2, 3].includes(performance.value)) continue;
 
       const requirements = this.getRequirements(category, performance.discipline, ageGroup);
       if (!requirements) continue;
@@ -269,6 +273,8 @@ class dFFACalculator {
         return `${value} m`;
       case 'distanz':
         return `${value} km`;
+      case 'klasse':
+        return TRIATHLON_KLASSEN[value - 1];
       default:
         return String(value);
     }
@@ -357,10 +363,48 @@ class dFFACalculator {
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+      ...rows.map(row => row.map(cell => {
+        // Führendes ' verhindert, dass Excel die Zelle als Formel ausführt
+        const text = String(cell).replace(/^(?=[=+\-@\t\r])/, "'");
+        return `"${text.replace(/"/g, '""')}"`;
+      }).join(','))
     ].join('\n');
 
     return csvContent;
+  }
+
+  /**
+   * Liest CSV mit Komma oder Semikolon (deutsches Excel)
+   * @param {string} text - Dateiinhalt
+   * @returns {string[][]} Zeilen mit Zellen, ohne Leerzeilen
+   */
+  parseCSV(text) {
+    const input = text.replace(/^\uFEFF/, '');
+    const head = input.split('\n')[0];
+    const delimiter = head.split(';').length > head.split(',').length ? ';' : ',';
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+
+    for (let i = 0; i <= input.length; i++) {
+      const ch = input[i];
+      if (quoted && ch !== undefined) {
+        if (ch !== '"') cell += ch;
+        else if (input[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else if (ch === '"' && cell === '') {
+        quoted = true;
+      } else if (ch === delimiter || ch === '\n' || ch === undefined) {
+        row.push(cell.trim().replace(/^'(?=[=+\-@])/, ''));
+        cell = '';
+        if (ch !== delimiter) {
+          if (row.some(Boolean)) rows.push(row);
+          row = [];
+        }
+      } else {
+        cell += ch;
+      }
+    }
+    return rows;
   }
 }
 

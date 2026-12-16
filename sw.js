@@ -1,7 +1,5 @@
-// When index.html's `css/styles.css?vN` query string is bumped, update the
-// entry below AND bump CACHE_NAME (e.g. 'dffa-cache-v4') in the same commit —
-// otherwise this keeps serving a stale CSS file offline.
-const CACHE_NAME = 'dffa-cache-v3';
+// Network-first: nach einem Deploy kommt sofort der neue Stand, der Cache dient nur offline.
+const CACHE_NAME = 'dffa-cache-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -11,6 +9,11 @@ const CORE_ASSETS = [
   '/js/calculator.js',
   '/js/state.js',
   '/js/ui.js',
+  '/js/umami.js',
+  '/fonts/bebas-neue-latin-ext.woff2',
+  '/fonts/bebas-neue-latin.woff2',
+  '/fonts/work-sans-latin-ext.woff2',
+  '/fonts/work-sans-latin.woff2',
   '/data/dffa-data.js',
   '/data/djffa-data.js',
   '/impressum.html',
@@ -45,18 +48,14 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached || Response.error());
-
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(async () => (await caches.match(event.request)) || Response.error())
   );
 });

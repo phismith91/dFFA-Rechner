@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://analytics.withphil.de; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Inoffizieller Rechner für das Deutsche Feuerwehr-Fitnessabzeichen (dFFA) - Anforderungen, Einzelbewertung und Gruppenabnahme">
@@ -26,16 +27,13 @@
     <meta name="twitter:description" content="Inoffizieller Rechner für das Deutsche Feuerwehr-Fitnessabzeichen (dFFA) – Anforderungen berechnen, Einzelabnahme auswerten, Gruppenabnahme verwalten.">
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600&display=swap"
-        rel="stylesheet">
 
     <!-- Styles -->
     <link rel="stylesheet" href="css/styles.css?v=9">
 
-    <!-- Analytics: injected dynamically via JS instead of a static <script> tag.
+    <!-- Analytics: Skript liegt lokal (js/umami.js), damit der Analytics-Server keinen Code einschleusen kann.
+         Nach einem Umami-Update die Datei neu holen. -->
+    <!-- Injected dynamically via JS instead of a static <script> tag.
          A static tag (even with async) still counts toward the browser's
          window.load / tab-loading-spinner tracking. A script inserted at
          runtime via createElement does not — so if this endpoint hangs or is
@@ -43,7 +41,8 @@
     <script>
     (function () {
       var s = document.createElement('script');
-      s.src = 'https://analytics.withphil.de/script.js';
+      s.src = '/js/umami.js';
+      s.setAttribute('data-host-url', 'https://analytics.withphil.de');
       s.async = true;
       s.setAttribute('data-website-id', '8a291d5c-7c98-405c-978b-ed58c27425ae');
       document.head.appendChild(s);
@@ -363,6 +362,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             // State laden wenn vorhanden
             state.loadFromLocalStorage();
+            document.getElementById('groupTestYear').value = state.groupData[0]?.testYear || currentYear;
 
             // Variante setzen
             switchToVariant(state.variant);
@@ -634,7 +634,8 @@
                     value = calculator.validateTime(minutes, seconds);
                 }
             } else {
-                value = parseFloat(document.getElementById(`${idPrefix}Value`)?.value);
+                const parsed = parseFloat(document.getElementById(`${idPrefix}Value`)?.value);
+                value = Number.isFinite(parsed) ? parsed : null;
             }
 
             return { discipline, value };
@@ -741,8 +742,17 @@
                 handleGroupDisciplineChange(cat, `group${catTitle}`);
 
                 const perf = person.performances[cat];
-                if (perf && perf.value !== null) {
-                    const disciplineData = calculator.data.leistungstabellen[cat][perf.discipline];
+                const disciplineData = calculator.data.leistungstabellen[cat][perf?.discipline];
+
+                if (perf?.discipline && !disciplineData) {
+                    notify('.group-person-form .form-actions', `Eine gespeicherte Disziplin gibt es im ${currentData.name} nicht. Bitte neu wählen, sonst geht die Leistung beim Speichern verloren.`);
+                } else if (perf && perf.value === null) {
+                    const done = document.getElementById(`group${catTitle}Completed`);
+                    if (done) {
+                        done.checked = false;
+                        document.getElementById(`group${catTitle}Value`).value = '';
+                    }
+                } else if (perf) {
                     if (disciplineData.einheit === 'zeit') {
                         const time = calculator.formatTime(perf.value);
                         document.getElementById(`group${catTitle}Minutes`).value = time.minutes;
@@ -863,7 +873,7 @@
             const csv = calculator.exportToCSV(groupResults);
 
             // Download
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
             link.setAttribute('href', url);
@@ -915,26 +925,24 @@
             reader.onload = function (e) {
                 try {
                     const csv = e.target.result;
-                    const lines = csv.split('\n').filter(line => line.trim());
+                    const rows = calculator.parseCSV(csv);
 
-                    if (lines.length < 2) {
+                    if (rows.length < 2) {
                         notify('#groupView .toolbar', 'CSV-Datei ist leer oder ungültig');
                         return;
                     }
 
-                    // Header überspringen
-                    const dataLines = lines.slice(1);
                     let importCount = 0;
                     let errorCount = 0;
 
                     const testYear = parseInt(document.getElementById('groupTestYear').value);
 
-                    dataLines.forEach(line => {
+                    rows.slice(1).forEach(values => {
                         try {
-                            // CSV-Zeile parsen (mit Anführungszeichen)
-                            const values = line.match(/(".*?"|[^,]+)(?=\s*,|\s*$)/g).map(v => v.replace(/^"|"$/g, '').trim());
-
-                            if (values.length < 14) return;
+                            if (values.length < 14) {
+                                errorCount++;
+                                return;
+                            }
 
                             const name = values[0];
                             const birthYear = parseInt(values[1]);
@@ -988,6 +996,9 @@
                                             parsedValue = parseInt(timeMatch[3]);
                                         }
                                     }
+                                } else if (disciplineData.einheit === 'klasse') {
+                                    const klasse = ['Kurzdistanz', 'Mitteldistanz', 'Langdistanz'].indexOf(perfValue);
+                                    if (klasse >= 0) parsedValue = klasse + 1;
                                 } else if (disciplineData.einheit === 'distanz') {
                                     // Format: "XX.X km"
                                     const distMatch = perfValue.match(/[\d.]+/);
@@ -1009,7 +1020,7 @@
 
                             importCount++;
                         } catch (err) {
-                            console.error('Fehler beim Parsen der Zeile:', line, err);
+                            console.error('Fehler beim Parsen der Zeile:', values, err);
                             errorCount++;
                         }
                     });
@@ -1036,7 +1047,10 @@
 
         // Update group view when test year changes
         document.getElementById('groupTestYear').addEventListener('change', () => {
-            if (state.groupData.length > 0) {
+            const year = parseInt(document.getElementById('groupTestYear').value);
+            if (year && state.groupData.length > 0) {
+                state.groupData.forEach(person => { person.testYear = year; });
+                state.saveToLocalStorage();
                 updateGroupView();
             }
         });
