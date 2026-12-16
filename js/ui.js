@@ -213,6 +213,17 @@ class dFFAUI {
       `;
     }
 
+    if (einheit === 'klasse') {
+      return `
+        <select id="${idPrefix}Value" class="performance-input" aria-label="Distanz">
+          <option value="">-- Distanz wählen --</option>
+          <option value="1">Kurzdistanz</option>
+          <option value="2">Mitteldistanz</option>
+          <option value="3">Langdistanz</option>
+        </select>
+      `;
+    }
+
     if (einheit === 'zeit') {
       return `
         <div class="time-input-group">

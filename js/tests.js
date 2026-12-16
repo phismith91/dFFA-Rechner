@@ -115,6 +115,7 @@ class dFFATests {
 
     // Test 9: Darstellung
     this.testRendering();
+    this.testBughunt();
 
     return this.summary();
   }
@@ -165,6 +166,34 @@ class dFFATests {
   /**
    * Test 1: Altersklassen
    */
+  testBughunt() {
+    console.log('\n--- Testing Bughunt-Fixes ---');
+
+    this.test('Triathlon ist in jeder Distanzklasse bestehbar', () => {
+      const req = this.calculator.getRequirements('ausdauer', 'triathlon', '18-29');
+      const got = [1, 2, 3].map(v => this.calculator.evaluatePerformance(v, req, false));
+      this.assertEqual(got.join(), 'bronze,silber,gold');
+      this.assertEqual(this.calculator.formatValue(3, 'klasse'), 'Langdistanz');
+    });
+
+    this.test('Alter Triathlon-Kilometerwert wird nicht zu Gold', () => {
+      const result = this.calculator.evaluatePerson({ birthYear: 2000, testYear: 2026,
+        performances: { ausdauer: { discipline: 'triathlon', value: 21 } } });
+      this.assertEqual(result.details.ausdauer, undefined);
+    });
+
+    this.test('CSV maskiert Anführungszeichen und Formeln und ist wieder lesbar', () => {
+      const csv = this.calculator.exportToCSV([{ name: '=Max "M", Jr', details: {} }]);
+      this.assertEqual(csv.includes('"\'=Max ""M"", Jr"'), true);
+      this.assertEqual(this.calculator.parseCSV(csv)[1][0], '=Max "M", Jr');
+    });
+
+    this.test('CSV mit Semikolon, BOM und CRLF wird gelesen', () => {
+      const rows = this.calculator.parseCSV('\uFEFFName;Jahr;Wert\r\nMüller;1990;\r\n');
+      this.assertEqual(JSON.stringify(rows), '[["Name","Jahr","Wert"],["Müller","1990",""]]');
+    });
+  }
+
   testAgeGroups() {
     console.log('\n--- Testing Age Groups ---');
 

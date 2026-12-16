@@ -93,15 +93,11 @@ const dFFAData = {
       },
       'triathlon': {
         name: 'Triathlon',
-        einheit: 'distanz',
+        einheit: 'klasse',
         lowerIsBetter: false,
         beschreibung: 'Die erfolgreiche Teilnahme an einem Triathlon wird für alle Altersklassen anerkannt, wenn er mindestens über folgende Strecken [Schwimmen, Radfahren, Laufen] durchgeführt wird:\n\nBronze: 0,5 km Schwimmen, 20 km Radfahren, 5 km Laufen (Kurzdistanz)\nSilber: 1,5 km Schwimmen, 40 km Radfahren, 10 km Laufen (Mitteldistanz)\nGold: 2,0 km Schwimmen, 80 km Radfahren, 20 km Laufen (Langdistanz)',
         anforderungen: {
-          'alle': { 
-            bronze: '0,5|20|5',
-            silber: '1,5|40|10', 
-            gold: '2|80|20' 
-          }
+          'alle': { bronze: 1, silber: 2, gold: 3 } // 1 Kurz-, 2 Mittel-, 3 Langdistanz
         }
       },
       '1000mSchwimmen': {
